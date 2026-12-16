@@ -74,4 +74,36 @@ describe('academy.css', () => {
 		)
 		expect(css).not.toContain("theme('")
 	})
+
+	it('tints the active bottom-bar tab orange, lighter in dark mode', async () => {
+		const css = await compile()
+		const rule = (selector: string) =>
+			css.slice(css.indexOf(selector), css.indexOf('}', css.indexOf(selector)))
+		expect(rule("nav > button[aria-current='page'] > :is(svg, span) {")).toMatch(
+			/color: #c72c07/
+		)
+		expect(
+			rule("[data-theme='dark'] nav > button[aria-current='page'] > :is(svg, span) {")
+		).toMatch(/color: #ff7e37/)
+	})
+})
+
+describe('MobileLayout markup the bottom-bar accent relies on', () => {
+	// The rules match `nav > button[aria-current='page']` and its direct svg,
+	// span and ringed avatar children; this fails if the bar is restructured.
+	const layout = readFileSync(
+		resolve(__dirname, '../components/Layouts/MobileLayout.vue'),
+		'utf8'
+	)
+	const nav = layout.slice(layout.indexOf('<nav'), layout.indexOf('</nav>'))
+
+	it('marks the active tab button with aria-current="page" inside the nav', () => {
+		expect(nav).toMatch(/<button[^>]*:aria-current="isActive\(tab\) \? 'page' : undefined"/)
+	})
+
+	it('keeps the icon, label and ringed avatar as direct children of the button', () => {
+		expect(nav).toMatch(/<component[\s\S]*?:is="icons\[tab\.icon\]"/)
+		expect(nav).toMatch(/<span[\s\S]*?tabLabel\(tab\.label\)/)
+		expect(nav).toContain("ring-2")
+	})
 })

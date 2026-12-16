@@ -42,3 +42,21 @@
 }
 
 /* token-exempt-end */
+
+/* The active tab of the mobile bottom bar (MobileLayout.vue marks it with
+   aria-current="page"): icon and label in the brand orange, the usual tab-bar
+   pattern, matching the orange sidebar on desktop. Primary 700 on the white bar
+   is 5.5:1; dark mode uses Primary 400, as 700 on the dark bar is under 4.5:1.
+   The You tab's avatar ring takes the same colour. */
+nav > button[aria-current='page'] > :is(svg, span) {
+	color: theme('colors.primary.700');
+}
+nav > button[aria-current='page'] > .ring-2 {
+	--tw-ring-color: theme('colors.primary.700');
+}
+[data-theme='dark'] nav > button[aria-current='page'] > :is(svg, span) {
+	color: theme('colors.primary.400');
+}
+[data-theme='dark'] nav > button[aria-current='page'] > .ring-2 {
+	--tw-ring-color: theme('colors.primary.400');
+}
