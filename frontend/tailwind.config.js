@@ -1,5 +1,6 @@
 import frappeUIPreset, { content } from 'frappe-ui/tailwind'
 import { safeAreaPlugin } from './tailwind/safeArea.js'
+import { academyColors } from './tailwind/academy.js' // academy: brand palettes
 
 // App code imports `@framework/ui` by name, through the package's `exports`.
 // Tailwind cannot: `content` takes globs over files, not module specifiers, and it
@@ -30,6 +31,7 @@ export default {
 	],
 	theme: {
 		extend: {
+			colors: academyColors, // academy
 			strokeWidth: {
 				1.5: '1.5',
 			},
