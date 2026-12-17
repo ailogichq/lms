@@ -57,6 +57,12 @@ The evaluation install in `~/lms-eval/frappe` runs Frappe's development branch w
 - Conventional commit messages (`feat(ui): …`, `fix(ui): …`); `commitlint.config.js` enforces the format.
 - **Never add AI co-author trailers** (`Co-Authored-By: Claude…`) to commits, and never add "Generated with Claude Code" or similar lines to commits, pull request descriptions or comments.
 
+## Before merging a PR
+
+- **The base must be `academy`.** Check it on the PR page, or with `gh pr view <n> --json baseRefName`. Don't stack a PR on another feature branch: #3 was stacked on `feat/brand-tokens` and merged into it, so its work never reached `academy` and had to be reopened as #5.
+- **Once a PR is merged, its branch is finished.** Before pushing more commits to a PR's branch, check that the PR is still open. Commits pushed after a merge reach nothing: two commits missed #1 this way and needed #4. If it has merged, open a new PR.
+- The repo deletes head branches automatically on merge, so a branch whose PR has merged disappears from GitHub.
+
 ## Deploying
 
 CI builds one image with `frappe_docker` (`images/custom`) from an `apps.json` that pins Frappe `version-16`, `payments`, this fork at an `-academy.<n>` tag, and our custom app. The image is pushed to Amazon ECR, deployed to staging (`bench --site <site> migrate` after each deploy), then promoted unchanged to production.
