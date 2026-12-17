@@ -140,7 +140,7 @@
 				v-model="showHelpModal"
 				v-model:articles="articles"
 				appName="learning"
-				title="Frappe Learning"
+				:title="brandName"
 				:logo="LMSLogo"
 				:afterSkip="(step) => capture('onboarding_step_skipped_' + step)"
 				:afterSkipAll="() => capture('onboarding_steps_skipped')"
@@ -543,7 +543,8 @@ const isStudent = computed(() => {
 	return userResource.data?.is_student
 })
 
-const { isLoggedIn } = storeToRefs(sessionStore())
+// academy: brandName titles the Getting started panel with the site's brand.
+const { isLoggedIn, brandName } = storeToRefs(sessionStore())
 
 const profileRoute = computed(() => ({
 	name: 'Profile',
