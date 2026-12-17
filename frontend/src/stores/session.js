@@ -51,7 +51,9 @@ export const sessionStore = defineStore('lms-session', () => {
 	// install prompt and onboarding stop saying "Frappe Learning" on a branded
 	// site. Website Settings' app_name defaults to "Frappe", which is not a brand.
 	const brandName = computed(() =>
-		brand.name && brand.name !== 'Frappe' ? brand.name : __('Frappe Learning')
+		brand.name && brand.name !== 'Frappe'
+			? brand.name
+			: __('Frappe Learning')
 	)
 
 	return {
