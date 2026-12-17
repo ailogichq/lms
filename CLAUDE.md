@@ -36,18 +36,36 @@ Designs live in the Figma file **[AI] Academy Redesign**: https://www.figma.com/
 
 ## Local development
 
-LMS `v16.7.0` needs Frappe 16 (`frappe >=16,<17` in `pyproject.toml`). Use a bench dev environment (Frappe's `frappe_docker` devcontainer, or a local bench):
+LMS `v16.7.0` needs Frappe 16 (`frappe >=16,<17` in `pyproject.toml`), which needs Python 3.14 and Node 24. The bench runs in Docker, so only Node is needed on your machine. `dev/academy/` holds the setup: MariaDB 11.8, Redis, and a Frappe 16 bench with `payments` and this repo installed on the site `academy.localhost`.
+
+**Once, on a new machine.** You need Docker Desktop, Node 24 and git. Run from this repo's root:
 
 ```bash
-bench init --frappe-branch version-16 frappe-bench && cd frappe-bench
-bench get-app payments                      # use the branch that matches Frappe 16
-bench get-app lms /Users/mac/Desktop/AI/lms # or the GitHub URL with --branch academy
-bench new-site academy.localhost --install-app lms --admin-password admin
-bench start                                 # backend on :8000
-cd apps/lms/frontend && yarn dev            # portal with live reload
+corepack enable                                   # provides the `yarn` command
+git clone --depth 1 --branch version-16 https://github.com/frappe/frappe.git ../frappe
+(cd ../frappe && yarn install) && (cd ../frappe/ui && yarn install)
+(cd frontend && yarn install)
+mkdir -p ../../sites && echo '{"socketio_port": 9000}' > ../../sites/common_site_config.json
+cd dev/academy && docker compose up -d && docker compose logs -f frappe
 ```
 
-The evaluation install in `~/lms-eval/frappe` runs Frappe's development branch with test data. Use it for demos only, never for development.
+- Frappe must sit next to this repo (`../frappe`). The portal's `@framework/ui` dependency links to `../frappe/ui`, and the bench is cloned from that checkout. If yours is elsewhere, set `FRAPPE_PATH` for `docker compose`.
+- The `sites` file two folders up is needed because `frontend/src/socket.js` imports `../../../../sites/common_site_config.json`, which assumes the repo sits inside a bench. Without it the portal shows an import error.
+- The first `up` builds the bench and downloads several GB, so on a slow connection it can take an hour or more. It is ready when the log shows `bench start`. Later rebuilds reuse the cached packages.
+
+**Every day:**
+
+```bash
+cd dev/academy && docker compose up -d            # backend on :8000, in seconds
+cd frontend && yarn dev                           # portal on :8080, reloads as you save
+```
+
+- Open http://academy.localhost:8080/lms and log in as `Administrator`, password `admin`.
+- Use port 8080 to check UI work. Port 8000 serves the API and desk, but its built copy of the portal does not update as you edit.
+- Checking out another branch of this repo changes what both servers run. After switching to a branch with schema changes or patches, run `docker compose exec frappe bench --site academy.localhost migrate`.
+- Use `docker compose stop`, not `down`. The bench lives inside the container, so `down` throws it away and the next `up` rebuilds it. The database is kept either way, in its volume.
+- Frappe's own `docker/` folder installs Frappe's copy of the LMS from GitHub, not this repo. Don't use it.
+- The evaluation install in `~/lms-eval/frappe` runs Frappe's development branch with test data. Use it for demos only. It also uses port 8000, so run one at a time.
 
 ## Before opening a PR
 
