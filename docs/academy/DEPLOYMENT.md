@@ -122,7 +122,28 @@ docker compose exec backend bench new-site <domain> \
   --install-app lms
 ```
 
-The site name is its domain (for example the staging domain), because Frappe picks the site from the request's host name. Store the Administrator password in Secrets Manager and give it to Ridwan and Kingsley. Chiamaka then sets the logo, name and favicon in the site's Website Settings; no code is involved.
+The site name is its domain (for example the staging domain), because Frappe picks the site from the request's host name. Store the Administrator password in Secrets Manager and give it to Ridwan and Kingsley.
+
+### Then set the branding, once per environment
+
+A new site calls itself "Frappe Learning" until someone sets its branding. The name, logo, favicon and search text are site settings stored in the database, not in the image. That means:
+
+- staging and production are set separately
+- a release never changes them
+- restoring a backup brings them back
+
+Ridwan or Chiamaka sets them while signed in as Administrator. No code or deploy is involved.
+
+| Setting | Where | Value |
+|---|---|---|
+| Brand name | Settings → Branding → Brand Name | `AI Academy`. It appears in the sidebar, the browser tab, the installed app and the Getting started panel. |
+| Logo | Settings → Branding → Brand Logo | Square PNG, at least 512 × 512 px. It is also the app icon when someone installs the site on their phone. |
+| Favicon | Settings → Branding → Favicon | Small square PNG or ICO (32 × 32 px or larger), from Chiamaka. |
+| Meta description | Settings → SEO → Meta Description | One or two sentences describing AI Academy, shown by search engines and link previews. |
+| Meta keywords | Settings → SEO → Meta Keywords | A few comma-separated terms. |
+| Share image | Settings → SEO → Meta Image | Wide image (1200 × 630 px) shown when a link is shared. |
+
+Check the result in a private browser window. The tab title and favicon should show AI Academy, not Frappe. Then share a link in Slack or WhatsApp to see the preview.
 
 ## Every release
 
@@ -153,4 +174,5 @@ About once a month Ridwan merges the next Frappe Learning release into the fork,
 - [ ] Ridwan: cut the first release tag, `v16.7.0-academy.1`, once the open pull requests are merged.
 - [ ] Tonny and Ridwan: create `ailogichq/academy-deploy` for the CI workflow, `apps.json` and environment templates.
 - [ ] Choose the staging and production domain names.
+- [ ] Chiamaka: supply the final logo (square PNG, 512 px or larger), favicon and share image (1200 × 630 px) for the branding step.
 - [ ] Ridwan: add `academy_custom` to `apps.json` when that app exists. Until then the image holds Frappe, `payments` and our fork only.
