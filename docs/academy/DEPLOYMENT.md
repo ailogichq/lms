@@ -122,7 +122,29 @@ docker compose exec backend bench new-site <domain> \
   --install-app lms
 ```
 
-The site name is its domain (for example the staging domain), because Frappe picks the site from the request's host name. Store the Administrator password in Secrets Manager and give it to Ridwan and Kingsley. Chiamaka then sets the logo, name and favicon in the site's Website Settings; no code is involved.
+The site name is its domain (for example the staging domain), because Frappe picks the site from the request's host name. Store the Administrator password in Secrets Manager and give it to Ridwan and Kingsley.
+
+### Then set the branding, once per environment
+
+A new site calls itself "Frappe Learning" until someone sets its branding. The name, logo, favicon and search text are site settings stored in the database, not in the image. That means:
+
+- staging and production are set separately
+- a release never changes them
+- restoring a backup brings them back
+
+Ridwan or Chiamaka sets them while signed in as Administrator. No code or deploy is involved.
+
+| Setting | Where | Value |
+|---|---|---|
+| Brand name | Settings → Branding → Brand Name | `AI Academy`. It appears in the sidebar, the browser tab, the installed app and the Getting started panel. |
+| Sidebar and email logo | Settings → Branding → Brand Logo | The square `[AI]` mark, as SVG or PNG (the app asks for at least 32 × 32 px). It sits in the sidebar's top corner, cropped to a square, and heads the new-course emails, so a wide wordmark would be cut off. |
+| App icon and login logo | Desk → Website Settings → App Logo (`/app/website-settings`; not in the portal's Settings) | The square `[AI]` mark as a PNG, 512 × 512 px. It becomes the icon when someone installs the site on their phone (the app uses it only if it is square and at least 192 px) and shows on the login page. |
+| Favicon | Settings → Branding → Favicon | The square `[AI]` mark as a 32 × 32 px PNG or ICO. |
+| Meta description | Settings → SEO → Meta Description | One or two sentences describing AI Academy, shown by search engines and link previews. |
+| Meta keywords | Settings → SEO → Meta Keywords | A few comma-separated terms. |
+| Share image | Settings → SEO → Meta Image | Wide image (1200 × 630 px) shown when a link is shared. |
+
+Check the result in a private browser window. The tab title and favicon should show AI Academy, not Frappe. Then share a link in Slack or WhatsApp to see the preview.
 
 ## Every release
 
@@ -153,4 +175,5 @@ About once a month Ridwan merges the next Frappe Learning release into the fork,
 - [ ] Ridwan: cut the first release tag, `v16.7.0-academy.1`, once the open pull requests are merged.
 - [ ] Tonny and Ridwan: create `ailogichq/academy-deploy` for the CI workflow, `apps.json` and environment templates.
 - [ ] Choose the staging and production domain names.
+- [ ] Chiamaka: supply the square `[AI]` mark (SVG, plus a 512 × 512 px PNG), a 32 × 32 px favicon and a share image (1200 × 630 px) for the branding step. The wide `[AI] Academy` wordmark has no slot of its own; it suits the share image.
 - [ ] Ridwan: add `academy_custom` to `apps.json` when that app exists. Until then the image holds Frappe, `payments` and our fork only.
