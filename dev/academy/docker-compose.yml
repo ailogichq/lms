@@ -1,0 +1,61 @@
+# AI Academy local development bench: Frappe 16, payments and this fork.
+#
+# This repo is mounted into the container as apps/lms, so a change saved in the
+# editor is live in the bench. Frappe's version-16 checkout, a sibling of this
+# repo (../frappe), is cloned into the bench; the portal also needs it for its
+# `@framework/ui` link. Set FRAPPE_PATH if yours is elsewhere.
+#
+#   docker compose up -d            # first run builds the bench; watch with `logs -f frappe`
+#   docker compose stop             # not `down`: the bench lives in the container
+#
+# See "Local development" in CLAUDE.md.
+name: academy-dev
+services:
+  mariadb:
+    image: mariadb:11.8
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+    environment:
+      MARIADB_ROOT_PASSWORD: 123
+    volumes:
+      - mariadb-data:/var/lib/mysql
+
+  redis:
+    image: redis:alpine
+
+  frappe:
+    image: frappe/bench:latest
+    # Frappe's Vite build imports ../../…/sites/common_site_config.json, resolved
+    # from the real (mounted) path, which lands on /sites. Link it to the bench's
+    # sites as root, then build and run the bench as `frappe`.
+    user: root
+    command: >-
+      bash -c 'ln -sfn /home/frappe/frappe-bench/sites /sites &&
+      exec runuser -u frappe -- env PATH="$$PATH" bash /workspace/init.sh'
+    environment:
+      - SHELL=/bin/bash
+      - YARN_NETWORK_TIMEOUT=600000
+      # Big wheels (opencv for rapidocr) time out at uv's default 30s on a slow link.
+      - UV_HTTP_TIMEOUT=600
+      - UV_HTTP_RETRIES=5
+      - UV_CONCURRENT_DOWNLOADS=4
+      - UV_LINK_MODE=copy
+    working_dir: /home/frappe
+    depends_on: [mariadb, redis]
+    volumes:
+      - .:/workspace
+      - ../..:/workspace/lms
+      - ${FRAPPE_PATH:-../../../frappe}:/workspace/frappe
+      # Package caches survive a rebuild, so only what changed is downloaded again.
+      - uv-cache:/home/frappe/.cache/uv
+      - yarn-cache:/home/frappe/.cache/yarn
+    ports:
+      - 127.0.0.1:8000:8000
+      - 127.0.0.1:9000:9000
+
+volumes:
+  mariadb-data:
+  uv-cache:
+  yarn-cache:
