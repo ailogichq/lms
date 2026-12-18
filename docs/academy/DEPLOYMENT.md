@@ -146,6 +146,19 @@ Ridwan or Chiamaka sets them while signed in as Administrator. No code or deploy
 
 Check the result in a private browser window. The tab title and favicon should show AI Academy, not Frappe. Then share a link in Slack or WhatsApp to see the preview.
 
+### Then check that email reaches people, before inviting anyone
+
+People can't log in without email. Adding someone under Settings → Members, or a sign-up, creates the account and emails a link for setting a password. If outgoing email isn't working, the account is created anyway, but its owner has no password and no way in. Run this check on each environment after SES is set up:
+
+1. In the desk, open Email Account and set up the SES account. Tick **Enable Outgoing** and **Default Outgoing**.
+2. In the portal, go to Settings → Members and add a test member, using a mailbox someone on the team can open.
+3. The welcome email should arrive within a few minutes, from the AI Academy sending address and not in spam. If it doesn't, open **Email Queue** in the desk:
+   - **Not Sent** usually means the scheduler or the workers aren't running.
+   - **Error** shows the reason from SES.
+4. Click the link, set a password, and check that it signs you in at `/lms`.
+5. Sign out, then use **Forgot password** on the login page and check that that email arrives too.
+6. Disable the test member.
+
 ## Every release
 
 A release is a new tag on our fork. Production only ever runs an image that has already run on staging.
@@ -163,7 +176,7 @@ About once a month Ridwan merges the next Frappe Learning release into the fork,
 ## Domain, email, backups and secrets
 
 - **Domain and HTTPS:** one domain per environment, each pointed at its load balancer with an ACM certificate. The domain names are still to be chosen.
-- **Email:** Amazon SES with a verified sending domain (SPF and DKIM records). Its SMTP credentials are entered in the site's Email Account settings, not in the image.
+- **Email:** Amazon SES with a verified sending domain (SPF and DKIM records). Its SMTP credentials are entered in the site's Email Account settings, not in the image. Run the email check in step 3 before inviting anyone.
 - **Backups:** RDS automated snapshots, plus a nightly `bench --site all backup --with-files` that includes uploaded files. `frappe_docker`'s `compose.backup-cron.yaml` schedules it, and the image's `push_backup.py` copies the latest backup to S3 ([create backups](https://github.com/frappe/frappe_docker/blob/main/docs/11-how-to/04-create-backups.md)). Restore one onto staging every month to prove the backups work.
 - **Secrets:** the RDS password, Administrator password and SES credentials live in AWS Secrets Manager. None of them go in any repo: our fork is public.
 - **Access:** give Ridwan backup access to the AWS account, so a deploy is not blocked when you are away.
