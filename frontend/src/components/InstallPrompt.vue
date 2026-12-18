@@ -1,7 +1,7 @@
 <template>
 	<Dialog v-model:open="showDialog">
 		<template #title>
-			<h2 class="text-lg-bold">{{ __('Install Frappe Learning') }}</h2>
+			<h2 class="text-lg-bold">{{ __('Install {0}', [brandName]) }}</h2>
 		</template>
 		<template #default>
 			<p>
@@ -29,7 +29,7 @@
 					class="mb-1 flex flex-row items-center justify-between px-3 text-center"
 				>
 					<span class="text-base-bold text-ink-gray-9">
-						{{ __('Install Frappe Learning') }}
+						{{ __('Install {0}', [brandName]) }}
 					</span>
 					<span class="inline-flex items-baseline">
 						<button
@@ -66,6 +66,11 @@
 <script setup>
 import { ref } from 'vue'
 import { Button, Dialog, Popover } from 'frappe-ui'
+import { storeToRefs } from 'pinia'
+import { sessionStore } from '@/stores/session'
+
+// academy: the prompt names the site's brand (see brandName).
+const { brandName } = storeToRefs(sessionStore())
 
 const deferredPrompt = ref(null)
 const showDialog = ref(false)

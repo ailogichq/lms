@@ -14,10 +14,8 @@ We move Frappe Learning from a laptop test to a live, branded AI Academy platfor
 | Product manager | Kingsley | The plan, scope, login and data decisions, the pilot |
 | Engineering | Ridwan | All code, end to end: the fork, the custom app, branding, reviews |
 | DevOps and deployment | Tonny | AWS hosting, CI image builds, every deploy, backups and upgrades |
-| UI/UX designer | To be named | Figma-to-Frappe screen mapping and design checks |
-| AI Academy tutor | To be named | The first course and the pilot cohort |
-
-Kingsley names the designer and tutor at kick-off.
+| UI/UX designer | Chiamaka | Figma-to-Frappe screen mapping and design checks |
+| AI Academy coordinator | Ngozi | The first course and the pilot cohort |
 
 **David (sponsor)**
 - Decides the hosting route and naira payments
@@ -42,15 +40,15 @@ Kingsley names the designer and tutor at kick-off.
 - Builds the image in CI and pushes it to Amazon ECR
 - Deploys to staging and production, and runs monthly restore tests
 
-**UI/UX designer**
+**Chiamaka (UI/UX designer)**
 - Sets logo, name and icons in the admin settings
 - Maps each Figma screen to the matching Frappe page and ranks them for launch
 - Checks the built pages against the designs
 
-**AI Academy tutor**
+**Ngozi (AI Academy coordinator)**
 - Builds the first real course, quiz and assignment
 - Runs the pilot cohort and grades work
-- Reports what a tutor needs that is missing
+- Reports what tutors need that is missing
 
 ## Timeline
 
@@ -58,10 +56,10 @@ Kingsley names the designer and tutor at kick-off.
 | --- | --- | --- | --- |
 | 1. Decide and kick off | 1 | David, Kingsley | Decisions made (end of week 1) |
 | 2. Code and hosting foundations | 1–4 | Tonny, Ridwan | Staging live (week 4) |
-| 3. Brand pass | 2–5 | Designer, Ridwan | Staging shows AI Academy branding |
-| 4. Content, login and payments | 3–7 | Tutor, Ridwan, Kingsley | First course ready (week 7) |
-| 5. Go live and pilot | 7–10 | Kingsley, Tutor, Tonny | Production live (week 7), pilot done (week 10) |
-| 6. Screen restyle | After launch | Ridwan, Designer | Each page matches its design |
+| 3. Brand pass | 2–5 | Chiamaka, Ridwan | Staging shows AI Academy branding |
+| 4. Content, login and payments | 3–7 | Ngozi, Ridwan, Kingsley | First course ready (week 7) |
+| 5. Go live and pilot | 7–10 | Kingsley, Ngozi, Tonny | Production live (week 7), pilot done (week 10) |
+| 6. Screen restyle | After launch | Ridwan, Chiamaka | Each page matches its design |
 
 ## Decisions first
 
@@ -79,12 +77,12 @@ Each decision has one person who makes the call.
 
 | Phase | What gets done | Owners | Done when |
 | --- | --- | --- | --- |
-| 1. Decide and kick off (week 1) | Make the decisions above, name the designer and tutor, share this plan | David, Kingsley | Each decision is written down |
+| 1. Decide and kick off (week 1) | Make the decisions above, share this plan | David, Kingsley | Each decision is written down |
 | 2. Code and hosting foundations (weeks 1–4) | Ridwan creates the custom app and pins the release in the fork. Tonny builds the image in CI, stores it in Amazon ECR, and sets up EC2, RDS for MariaDB, file storage, nightly backups to S3, the domain, HTTPS and email through SES. | Tonny, Ridwan | A staging site runs on a stable release, sends email, and a backup has been restored once |
-| 3. Brand pass (weeks 2–5) | Designer sets logo, name and favicon in settings (no code) and maps Figma LMS screens to Frappe pages. Ridwan puts the brand palette and font in the fork's Tailwind config. | Designer, Ridwan | Staging shows AI Academy colours, type and logo on every page |
-| 4. Content, login and payments (weeks 3–7) | Tutor builds the first course. Ridwan sets up single sign-on if chosen, and a naira payment gateway only if paid courses are needed at launch. Kingsley tests it as a learner. | Tutor, Ridwan, Kingsley | One complete course is published and a test learner can join it |
-| 5. Go live and pilot (weeks 7–10) | Tonny deploys to production. Kingsley runs one pilot cohort of 10 to 20 learners with the tutor and collects feedback. | Kingsley, Tutor, Tonny | The cohort finishes and David approves a full launch |
-| 6. Screen restyle (after launch) | Ridwan restyles the busiest pages to the Figma designs one at a time: catalogue, course page, lesson player, sign-in. Designer checks each one. | Ridwan, Designer | Each page matches its design |
+| 3. Brand pass (weeks 2–5) | Chiamaka sets logo, name and favicon in settings (no code) and maps Figma LMS screens to Frappe pages. Ridwan puts the brand palette and font in the fork's Tailwind config. | Chiamaka, Ridwan | Staging shows AI Academy colours, type and logo on every page |
+| 4. Content, login and payments (weeks 3–7) | Ngozi builds the first course. Ridwan sets up single sign-on if chosen, and a naira payment gateway only if paid courses are needed at launch. Kingsley tests it as a learner. | Ngozi, Ridwan, Kingsley | One complete course is published and a test learner can join it |
+| 5. Go live and pilot (weeks 7–10) | Tonny deploys to production. Kingsley runs one pilot cohort of 10 to 20 learners with Ngozi and collects feedback. | Kingsley, Ngozi, Tonny | The cohort finishes and David approves a full launch |
+| 6. Screen restyle (after launch) | Ridwan restyles the busiest pages to the Figma designs one at a time: catalogue, course page, lesson player, sign-in. Chiamaka checks each one. | Ridwan, Chiamaka | Each page matches its design |
 
 ## How code changes work
 
@@ -118,7 +116,7 @@ The AI Academy Figma file already has a palette, type scale, icons and LMS scree
 
 | From Figma | Applied by | Effort |
 | --- | --- | --- |
-| Logo, name, favicon | Designer, in admin settings (`/desk/website-settings`) | Minutes |
+| Logo, name, favicon | Chiamaka, in admin settings (`/desk/website-settings`) | Minutes |
 | Orange and navy palette, status colours | Ridwan, as Tailwind tokens in the fork (`frontend/tailwind.config.js`) | Small |
 | Typography | Ridwan, in the Tailwind font setting | Small |
 | Catalogue, course page, lesson player | Ridwan, restyling existing pages | Medium each |
